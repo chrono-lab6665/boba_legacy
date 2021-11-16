@@ -1,23 +1,13 @@
 import json
 import yaml
 import pymysql
-import boto3
-import string
-import random
 import time
-import requests
-import redis
-
 
 def watcher_sendL2Airdrop(event, context):
 
   # Parse incoming event
   body = json.loads(event["body"])
   address = body.get("address")
-  claimed = body.get("claimed")
-  claimedTimestamp = body.get("claimedTimestamp")
-  claimedAmount = body.get("claimedAmount")
-  claimUnlockTime = body.get("claimUnlockTime")
   key = body.get("key")
 
   # Read YML
@@ -41,10 +31,11 @@ def watcher_sendL2Airdrop(event, context):
   statusCode = 201
   with con:
     try:
+      unixTime = int(time.time())
       cur = con.cursor()
       cur.execute("""UPDATE airdropL2
-        SET claimed=%s, claimedTimestamp=%s, claimedAmount=%s, claimUnlockTime=%s WHERE address=%s
-      """, (claimed, claimedTimestamp, claimedAmount, claimUnlockTime, address))
+        SET claimed=%s, claimedTimestamp=%s, claimUnlockTime=%s WHERE address=%s AND claimed=%s
+      """, (True, unixTime, unixTime, address, False))
     except Exception as e:
       statusCode = 500
       print("error: ", e)
