@@ -21,11 +21,8 @@ export const GridContainer = styled(Grid)(({theme})=>({
 
 export const GridItemTag = styled(Grid)(({ theme, ...props }) => ({
   display: 'flex',
-  // flexDirection: `${!props.ismobile ? 'column' : 'column-reverse'}`,
-  //flexDirection:  'column-reverse',
   alignItems: 'center',
   [theme.breakpoints.down('md')]:{
-    //flexDirection:  'column',
     padding: `${props.xs === 12 ? '20px 0px 0px': 'inherit'}`
   }
 }))
@@ -36,14 +33,15 @@ export const DropdownWrapper = styled(Box)`
   justify-content: space-between;
   gap: 5px;
   width: 100%;
-  padding: 12px;
-  //margin-top: 10px;
+  padding: 6px;
+  margin-top: 10px;
   background-color: ${props => props.theme.palette.background.secondary};
-  border-radius: 12px;
+  border-radius: 4px;
   text-align: center;
 `;
 
 export const DropdownContent = styled(Box)(({ theme }) => ({
+  width: '70%',
   display: 'flex',
   justifyContent: 'space-between',
   [theme.breakpoints.down('md')]: {
