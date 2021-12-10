@@ -11,14 +11,9 @@ const cfg = hre.network.config
 const hPort = 1234 // Port for local HTTP server
 var urlStr
 
-//const gasOverride = {} // Can specify e.g. {gasPrice:0, gasLimit:999999} if needed
-
 const gasOverride =  {
-  //gasLimit:999999,
-  //gasPrice:0,
-  //gas: 4698712, 
-  //gasLimit:999999
-} // if needed
+  gasLimit: 3000000 //3,000,000
+}
 
 import HelloTuringJson from "../artifacts/contracts/HelloTuring.sol/HelloTuring.json"
 import TuringHelper from "../artifacts/contracts/TuringHelper.sol/TuringHelper.json"
@@ -54,92 +49,41 @@ describe("Hello World", function () {
         req.on('end', async function () {
 
           var jBody = JSON.parse(body)
+ 
+          if (jBody.method === "add2") {
 
-          if (jBody.method === "hello") {
-            
-            res.writeHead(200, { 'Content-Type': 'application/json' })
-            
-            var answer = "(UNDEFINED)"
-            var v3 = jBody.params[0]
-            var v4 = abiDecoder.decodeParameter('string', v3)
+            let v1 = jBody.params[0]
 
-            switch (v4) {
-              case 'EN_US':
-                answer = "Hello World"
-                break;
-              case 'EN_GB':
-                answer = "Top of the Morning"
-                break;
-              case 'FR':
-                answer = "Bonjour le monde"
-                break;
-              default:
-                answer = "(UNDEFINED)"  // FIXME This should return an error.
-                break;
-            }
-            console.log("      (HTTP) Returning off-chain response:", v4, "->", answer)
-            var jResp = {
+            const args = abiDecoder.decodeParameters(['uint256', 'uint256'], v1)
+
+            let sum = Number(args['0']) + Number(args['1'])
+
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            console.log("      (HTTP) Returning off-chain response:", args, "->", sum)
+            var jResp2 = {
               "jsonrpc": "2.0",
               "id": jBody.id,
-              "result": abiDecoder.encodeParameter('string', answer)
+              "result": abiDecoder.encodeParameter('uint256', sum)
             }
-            res.end(JSON.stringify(jResp))
+            res.end(JSON.stringify(jResp2))
+            server.emit('success', body);
+          } else if (jBody.method === "mult2") {
+            let v1 = jBody.params[0]
+
+            const args = abiDecoder.decodeParameters(['uint256', 'uint256'], v1)
+
+            let product = Number(args['0']) * Number(args['1'])
+
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            console.log("      (HTTP) Returning off-chain response:", args, "->", product);
+            var jResp2 = {
+              "jsonrpc": "2.0",
+              "id": jBody.id,
+              "result": abiDecoder.encodeParameter('uint256', product)
+            }
+            res.end(JSON.stringify(jResp2));
             server.emit('success', body);
           } 
-          // else if (jBody.method === "add2") {
-
-          //   let v1 = jBody.params[0]
-
-          //   const args = abiDecoder.decodeParameters(['uint256', 'uint256'], v1)
-
-          //   let sum = Number(args['0']) + Number(args['1'])
-
-          //   res.writeHead(200, { 'Content-Type': 'application/json' });
-          //   console.log("      (HTTP) Returning off-chain response:", args, "->", sum)
-          //   var jResp2 = {
-          //     "jsonrpc": "2.0",
-          //     "id": jBody.id,
-          //     "result": abiDecoder.encodeParameter('uint256', sum)
-          //   }
-          //   res.end(JSON.stringify(jResp2))
-          //   server.emit('success', body);
-          // } else if (jBody.method === "mult2") {
-          //   let v1 = jBody.params[0]
-
-          //   const args = abiDecoder.decodeParameters(['uint256', 'uint256'], v1)
-
-          //   let product = Number(args['0']) * Number(args['1'])
-
-          //   res.writeHead(200, { 'Content-Type': 'application/json' });
-          //   console.log("      (HTTP) Returning off-chain response:", args, "->", product);
-          //   var jResp2 = {
-          //     "jsonrpc": "2.0",
-          //     "id": jBody.id,
-          //     "result": abiDecoder.encodeParameter('uint256', product)
-          //   }
-          //   res.end(JSON.stringify(jResp2));
-          //   server.emit('success', body);
-          // } else if (jBody.method == "catOrDog") {
-          //   let v1 = jBody.params[0]
-
-          //   const args = abiDecoder.decodeParameters(['string'], v1);
-
-          //   let classification = await (async () => {
-          //     let response = await fetch('http://127.0.0.1:8123/api', {method:'POST', body:JSON.stringify({"url":args['0']})})
-          //     response = await response.json();
-          //     return response.class
-          //   })();
-
-          //   res.writeHead(200, { 'Content-Type': 'application/json' });
-          //   console.log("      (HTTP) Returning off-chain response:", args['0'], "->", classification);
-          //   var jResp2 = {
-          //     "jsonrpc": "2.0",
-          //     "id": jBody.id,
-          //     "result": abiDecoder.encodeParameter('string', classification)
-          //   }
-          //   res.end(JSON.stringify(jResp2));
-          //   server.emit('success', body);
-          // }
           else {
             res.writeHead(400, { 'Content-Type': 'text/plain' })
             res.end('Unknown method')
@@ -168,10 +112,8 @@ describe("Hello World", function () {
     helper = await Factory__Helper.deploy(urlStr, gasOverride)
     console.log("    Helper contract deployed as", helper.address, "on", "L2")
     
-    await (helper.RegisterMethod(ethers.utils.toUtf8Bytes("hello")))
-    await (helper.RegisterMethod(ethers.utils.toUtf8Bytes("add2")));
-    // await (helper.RegisterMethod(ethers.utils.toUtf8Bytes("mult2")));
-    // await (helper.RegisterMethod(ethers.utils.toUtf8Bytes("catOrDog")));
+    await (helper.RegisterMethod(ethers.utils.toUtf8Bytes("add2")))
+    await (helper.RegisterMethod(ethers.utils.toUtf8Bytes("mult2")));
     
     Factory__Hello = new ContractFactory(
       (HelloTuringJson.abi),
@@ -186,8 +128,8 @@ describe("Hello World", function () {
 
   it("should correctly register one or more methods", async () => {
     //let reg = await helper.RegisterMethod(ethers.utils.toUtf8Bytes("hello"))
-    let method = await helper.GetMethod(0)
-    expect(method).to.equal(ethers.utils.formatBytes32String("hello").slice(0,12))
+    let method = await helper.GetMethod(1)
+    expect(method).to.equal(ethers.utils.formatBytes32String("mult2").slice(0,12))
 
     //reg = await helper.RegisterMethod(ethers.utils.toUtf8Bytes("add2"))
     method = await helper.GetMethod(1)
@@ -196,7 +138,6 @@ describe("Hello World", function () {
 
   it("should return the URL from the helper", async () => {
     let url = await helper.data_URL()
-    //console.log("URL:",url)
     expect(url.slice(0,32)).to.equal(ethers.utils.formatBytes32String(urlStr).slice(0,32))
   })
 
@@ -208,8 +149,8 @@ describe("Hello World", function () {
   it("test of local compute endpoint: should return the EN_US greeting via direct server query", async () => {
 
     let body = {
-      method: 'hello',
-      params: [abiDecoder.encodeParameter('string', 'EN_US')],
+      method: 'mult2',
+      params: [abiDecoder.encodeParameters(['uint256', 'uint256'], 5, 5)],
     }
 
     fetch(urlStr, {
@@ -219,7 +160,7 @@ describe("Hello World", function () {
     }).then(
       res => res.json()
     ).then(json => {
-        const us_greeting = abiDecoder.decodeParameter('string', json.result)
+        const us_greeting = abiDecoder.decodeParameters(['uint256', 'uint256'], json.result) //abiDecoder.decodeParameter('string', json.result)
         expect(us_greeting).to.equal("Hello World")
       }
     )
