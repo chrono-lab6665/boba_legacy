@@ -5,10 +5,8 @@ import { solidity } from 'ethereum-waffle'
 chai.use(solidity)
 const abiDecoder = require('web3-eth-abi')
 
-const fetch = require('node-fetch')
 import hre from 'hardhat'
 const cfg = hre.network.config
-const hPort = 1235 // Port for local HTTP server
 var urlStr
 
 const gasOverride =  {
@@ -82,7 +80,6 @@ describe("Stableswap at AWS Lambda", function () {
     const tr = await stable.swap_x(urlStr, 12, gasOverride)
     const res = await tr.wait()
     expect(res).to.be.ok
-    console.log("res",res)
     const rawData = res.events[2].data //the event returns 
     const numberHexString = rawData.slice(-64)
     let result = parseInt(numberHexString, 16)
