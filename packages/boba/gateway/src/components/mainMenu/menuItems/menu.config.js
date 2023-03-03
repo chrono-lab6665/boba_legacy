@@ -1,6 +1,6 @@
-import { ROUTES_PATH } from "util/constant";
+import { DISABLE_VE_DAO, ROUTES_PATH } from "util/constant";
 
-export const menuItems = [
+export const MENU_LIST = [
   {
     key: 'Bridge',
     icon: "WalletIcon",
@@ -42,12 +42,14 @@ export const menuItems = [
     icon: "LockIcon",
     title: "Lock",
     url: ROUTES_PATH.LOCK,
+    disable: !!Number(DISABLE_VE_DAO)
   },
   {
     key: 'Vote&Dao',
     icon: "VoteIcon",
     title: "Vote&Dao",
-    url: ROUTES_PATH.VOTE_DAO
+    url: ROUTES_PATH.VOTE_DAO,
+    disable: !!Number(DISABLE_VE_DAO)
   },
   {
     key: 'DAO',

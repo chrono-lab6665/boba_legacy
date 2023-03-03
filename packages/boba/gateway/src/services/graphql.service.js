@@ -1,14 +1,14 @@
 import { ApolloClient, gql, HttpLink, InMemoryCache } from '@apollo/client';
 import fetch from 'cross-fetch';
-import { APP_CHAIN } from 'util/constant'
+import { NETWORK_TYPE } from 'util/network/network.util';
+import networkService from './networkService';
 
 class GraphQLService {
 
   getBridgeEndpoint = () => {
-    if (APP_CHAIN === 'mainnet') {
+
+    if (networkService.networkType === NETWORK_TYPE.MAINNET) {
       return `https://api.thegraph.com/subgraphs/name/bobanetwork/boba-l2-subgraph`
-    } else if (APP_CHAIN === 'goerli') {
-      return `https://graph.goerli.boba.network/subgraphs/name/boba/Bridges`
     } else {
       return ''
     }
@@ -30,6 +30,13 @@ class GraphQLService {
     https://api.thegraph.com/subgraphs/name/bobanetwork/boba-l2-subgraph
 
     */
+
+    if (NETWORK_TYPE.TESTNET === networkService.networkType) {
+      // As there is no subgraph node for goerli L2 disable it.
+      return {
+        data:{governorProposalCreateds: []}
+      }
+    }
 
     const client = new ApolloClient({
       uri: this.getBridgeEndpoint(),
@@ -73,6 +80,12 @@ class GraphQLService {
       }
     }
     */
+
+    if (NETWORK_TYPE.TESTNET === networkService.networkType) {
+      return {
+        data: { turingMonstersTransferEvents: [] }
+      }
+    }
 
     const client = new ApolloClient({
       uri: this.getBridgeEndpoint(),
