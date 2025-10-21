@@ -105,7 +105,7 @@
     "ethers": "^5.5.4",
     "glob": "^7.1.6",
     "hardhat": "^2.12.5",
-    "hardhat-deploy": "^0.11.12",
+    "hardhat-deploy": "^1.0.4",
     "hardhat-gas-reporter": "^1.0.4",
     "hardhat-output-validator": "^0.1.18",
     "istanbul": "^0.4.5",

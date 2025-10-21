@@ -54,7 +54,7 @@
     "chai": "^4.2.0",
     "chai-as-promised": "^7.1.1",
     "hardhat": "^2.12.5",
-    "hardhat-deploy": "^0.11.12",
+    "hardhat-deploy": "^1.0.4",
     "ow": "^0.28.1",
     "sinon": "^15.2.0",
     "solidity-coverage": "^0.7.21",

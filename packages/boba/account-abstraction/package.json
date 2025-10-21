@@ -77,7 +77,7 @@
     "@types/mocha": "^9.0.0",
     "ethereumjs-util": "^7.1.0",
     "ethereumjs-wallet": "^1.0.1",
-    "hardhat-deploy": "^0.11.12",
+    "hardhat-deploy": "^1.0.4",
     "hardhat-deploy-ethers": "^0.3.0-beta.11",
     "solidity-coverage": "^0.7.18",
     "solidity-string-utils": "^0.0.8-0",
